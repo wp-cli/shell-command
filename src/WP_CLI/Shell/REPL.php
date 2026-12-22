@@ -6,15 +6,19 @@ use WP_CLI;
 
 class REPL {
 
+	/** @var string */
 	private $prompt;
 
+	/** @var string */
 	private $history_file;
 
 	/** @var bool Whether to suppress automatic output. */
 	private $quiet;
 
+	/** @var string|null */
 	private $watch_path;
 
+	/** @var int|null */
 	private $watch_mtime;
 
 	const EXIT_CODE_RESTART = 10;
@@ -114,6 +118,9 @@ class REPL {
 		}
 	}
 
+	/**
+	 * @return string
+	 */
 	private static function non_expressions() {
 		return implode(
 			'|',
@@ -136,6 +143,9 @@ class REPL {
 		);
 	}
 
+	/**
+	 * @return string
+	 */
 	private function prompt() {
 		$full_line = false;
 
@@ -177,6 +187,11 @@ class REPL {
 		return $full_line;
 	}
 
+	/**
+	 * @param string $prompt       Prompt string to display.
+	 * @param string $history_path Path to the history file.
+	 * @return string
+	 */
 	private static function create_prompt_cmd( $prompt, $history_path ) {
 		$is_windows = \WP_CLI\Utils\is_windows();
 
@@ -288,6 +303,11 @@ class REPL {
 		$this->history_file = \WP_CLI\Utils\get_temp_dir() . 'wp-cli-history-' . md5( $data );
 	}
 
+	/**
+	 * @param string $tokens Pipe-separated regex tokens.
+	 * @param string $line   Input line to test.
+	 * @return int|false
+	 */
 	private static function starts_with( $tokens, $line ) {
 		return preg_match( "/^($tokens)[\(\s]+/", $line );
 	}
