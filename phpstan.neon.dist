@@ -1,5 +1,5 @@
 parameters:
-  level: 9
+  level: 10
   paths:
     - src
     - shell-command.php
@@ -14,6 +14,4 @@ parameters:
       identifier: class.notFound
       message: '#\b(Psy\\Shell|Boris\\Boris)\b#'
       path: src/Shell_Command.php
-    - identifier: missingType.property
-    - identifier: missingType.parameter
     - identifier: missingType.return
