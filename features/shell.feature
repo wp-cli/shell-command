@@ -13,14 +13,14 @@ Feature: WordPress REPL
 
   Scenario: Persistent environment
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
-      function is_empty_string( $str ) { return strlen( $str ) == 0; }
-      $a = get_option('home');
+      function is_empty_string( $str ) { return strlen( $str ) == 0; } // phpcs:ignore Squiz.Functions.MultiLineFunctionDeclaration.ContentAfterBrace -- Intentional: basic shell reads one line per statement.
+      $a = get_option( 'home' );
       is_empty_string( $a );
       """
 
-    When I run `wp shell --basic < session`
+    When I run `wp shell --basic < session.php`
     Then STDOUT should contain:
       """
       bool(false)
@@ -47,19 +47,19 @@ Feature: WordPress REPL
   Scenario: Use custom shell path
     Given a WP install
 
-    And a session file:
+    And a session.php file:
       """
       return true;
       """
 
-    When I try `MSYS_NO_PATHCONV=1 WP_CLI_CUSTOM_SHELL=/nonsense/path wp shell --basic < session`
+    When I try `MSYS_NO_PATHCONV=1 WP_CLI_CUSTOM_SHELL=/nonsense/path wp shell --basic < session.php`
     Then STDOUT should be empty
     And STDERR should contain:
       """
       Error: The shell binary '/nonsense/path' is not valid.
       """
 
-    When I try `WP_CLI_CUSTOM_SHELL=/bin/bash wp shell --basic < session`
+    When I try `WP_CLI_CUSTOM_SHELL=/bin/bash wp shell --basic < session.php`
     Then STDOUT should contain:
       """
       bool(true)
@@ -106,13 +106,13 @@ Feature: WordPress REPL
   Scenario: Use SHELL environment variable as fallback for bash
     Given a WP install
 
-    And a session file:
+    And a session.php file:
       """
       return true;
       """
 
     # SHELL pointing to bash should work (when bash is available).
-    When I try `SHELL=/bin/bash wp shell --basic < session`
+    When I try `SHELL=/bin/bash wp shell --basic < session.php`
     Then STDOUT should contain:
       """
       bool(true)
@@ -120,7 +120,7 @@ Feature: WordPress REPL
     And STDERR should be empty
 
     # SHELL pointing to non-bash binary should be ignored and fall back to /bin/bash.
-    When I try `SHELL=/bin/sh wp shell --basic < session`
+    When I try `SHELL=/bin/sh wp shell --basic < session.php`
     Then STDOUT should contain:
       """
       bool(true)
@@ -128,7 +128,7 @@ Feature: WordPress REPL
     And STDERR should be empty
 
     # SHELL pointing to invalid path should be ignored and fall back to /bin/bash.
-    When I try `SHELL=/nonsense/path wp shell --basic < session`
+    When I try `SHELL=/nonsense/path wp shell --basic < session.php`
     Then STDOUT should contain:
       """
       bool(true)
@@ -154,14 +154,14 @@ Feature: WordPress REPL
 
   Scenario: Exception handling preserves session state
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
       $foo = 'test_value';
       require 'nonexistent_file.txt';
       echo $foo;
       """
 
-    When I try `wp shell --basic < session`
+    When I try `wp shell --basic < session.php`
     Then STDOUT should contain:
       """
       test_value
@@ -173,14 +173,14 @@ Feature: WordPress REPL
 
   Scenario: Exception handling for expression errors
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
       $bar = 'preserved';
       nonexistent_function();
       $bar;
       """
 
-    When I try `wp shell --basic < session`
+    When I try `wp shell --basic < session.php`
     Then STDOUT should contain:
       """
       string(9) "preserved"
@@ -192,13 +192,13 @@ Feature: WordPress REPL
 
   Scenario: User can define variable named $line
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
       $line = 'this should work';
       $line;
       """
 
-    When I run `wp shell --basic < session`
+    When I run `wp shell --basic < session.php`
     Then STDOUT should contain:
       """
       => string(16) "this should work"
@@ -210,7 +210,7 @@ Feature: WordPress REPL
 
   Scenario: User can define variables named $out and $evl
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
       $out = 'out should work';
       $evl = 'evl should work';
@@ -218,7 +218,7 @@ Feature: WordPress REPL
       $evl;
       """
 
-    When I run `wp shell --basic < session`
+    When I run `wp shell --basic < session.php`
     Then STDOUT should contain:
       """
       => string(15) "out should work"
@@ -230,12 +230,12 @@ Feature: WordPress REPL
 
   Scenario: Shell with hook parameter
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
-      did_action('init');
+      did_action( 'init' );
       """
 
-    When I run `wp shell --basic --hook=init < session`
+    When I run `wp shell --basic --hook=init < session.php`
     Then STDOUT should contain:
       """
       int(1)
@@ -243,12 +243,12 @@ Feature: WordPress REPL
 
   Scenario: Shell with hook parameter using plugins_loaded hook
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
-      did_action('plugins_loaded');
+      did_action( 'plugins_loaded' );
       """
 
-    When I run `wp shell --basic --hook=plugins_loaded < session`
+    When I run `wp shell --basic --hook=plugins_loaded < session.php`
     Then STDOUT should contain:
       """
       int(1)
@@ -270,22 +270,22 @@ Feature: WordPress REPL
 
   Scenario: Quiet mode suppresses return value output
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
-      $a = "hello";
+      $a = 'hello';
       """
 
-    When I run `wp shell --basic --quiet < session`
+    When I run `wp shell --basic --quiet < session.php`
     Then STDOUT should be empty
 
   Scenario: Quiet mode still shows echo output
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
-      echo "test output";
+      echo 'test output';
       """
 
-    When I run `wp shell --basic --quiet < session`
+    When I run `wp shell --basic --quiet < session.php`
     Then STDOUT should contain:
       """
       test output
@@ -293,22 +293,22 @@ Feature: WordPress REPL
 
   Scenario: Quiet mode with expression
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
-      get_bloginfo('name');
+      get_bloginfo( 'name' );
       """
 
-    When I run `wp shell --basic --quiet < session`
+    When I run `wp shell --basic --quiet < session.php`
     Then STDOUT should be empty
 
   Scenario: Normal mode shows return value
     Given a WP install
-    And a session file:
+    And a session.php file:
       """
-      $a = "hello";
+      $a = 'hello';
       """
 
-    When I run `wp shell --basic < session`
+    When I run `wp shell --basic < session.php`
     Then STDOUT should contain:
       """
       string(5) "hello"

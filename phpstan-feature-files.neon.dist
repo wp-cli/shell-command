@@ -1,0 +1,19 @@
+# Opts this package into the static analysis of the PHP blocks in its feature files.
+#
+# The defaults in `phpstan/feature-files.neon` are applied first.
+
+parameters:
+	ignoreErrors:
+		# REPL session fixtures intentionally evaluate bare expressions/calls on their own line to print return values.
+		-
+			identifier: expr.resultUnused
+			path: '*/shell.feature_L*.php'
+		-
+			identifier: function.resultUnused
+			path: '*/shell.feature_L*.php'
+
+		# Intentionally calls an undefined function to test REPL expression error handling.
+		-
+			identifier: function.notFound
+			message: '#^Function nonexistent_function not found\.$#'
+			path: '*/shell.feature_L*.php'
